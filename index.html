@@ -48,7 +48,7 @@
 
       <section class="ranking-card" aria-label="Spieler-Rangliste">
         <div class="board-toolbar">
-          <div class="board-status"><span class="status-mark">✦</span><div><strong id="board-title">Overall Ranking</strong><small id="board-description">Spieler sortiert nach ihren Tier-Punkten</small></div></div>
+          <div class="board-status"><span class="status-mark">✦</span><div><strong id="board-title">Overall Ranking</strong><small id="board-description">Tier-Punkte: HT1 = 10 · LT5 = 1</small><span class="sync-status" id="sync-status" role="status" aria-live="polite">Lade Rangliste…</span></div></div>
           <div class="board-actions">
             <div class="server-address" id="server-info"><span class="server-label">SERVER IP</span><button id="copy-server-button" type="button" title="Serveradresse kopieren">mcpvp.de <span>▢</span></button></div>
             <button class="mobile-add" id="mobile-add-button" type="button" aria-label="Spieler hinzufügen">＋</button>
@@ -66,7 +66,7 @@
             <button class="text-button" id="empty-add-button" type="button">＋ Spieler hinzufügen</button>
           </div>
         </div>
-        <footer class="board-footer"><span id="result-count">0 Spieler</span><span>Änderungen werden in diesem Browser gespeichert <span class="saved-check">✓</span></span></footer>
+        <footer class="board-footer"><span id="result-count">0 Spieler</span><span id="sync-footnote">Cloud-Sync nötig, damit Freunde dieselben Einträge sehen.</span></footer>
       </section>
       <footer class="site-footer"><span class="footer-brand">MCPVP.DE</span><span>Community Rankings <i>·</i> Nicht mit Minecraft/Mojang verbunden</span></footer>
     </main>
@@ -99,6 +99,7 @@
         </div>
       </form>
     </dialog>
+    <script src="config.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

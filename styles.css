@@ -78,6 +78,10 @@ h1 { margin: 0; color: #f0f3f8; font-size: clamp(24px, 3vw, 32px); letter-spacin
 .board-status div { display: grid; gap: 4px; }
 .board-status strong { color: #e1e7f0; font-size: 13px; }
 .board-status small { color: #8290a4; font-size: 10px; }
+.sync-status { display: block; margin-top: 4px; color: #72d9a2; font-size: 9px; }
+.sync-status[data-state="loading"] { color: #91a1b5; }
+.sync-status[data-state="local"] { color: #eac15e; }
+.sync-status[data-state="error"] { color: #f08e95; }
 .board-actions { display: flex; align-items: center; gap: 11px; }
 .server-address { display: grid; gap: 2px; }
 .server-label { color: #8591a3; font-size: 8px; font-weight: 700; letter-spacing: .7px; }
@@ -89,22 +93,24 @@ h1 { margin: 0; color: #f0f3f8; font-size: clamp(24px, 3vw, 32px); letter-spacin
 table { width: 100%; min-width: 840px; border-collapse: separate; border-spacing: 0 7px; text-align: left; }
 thead th { height: 35px; padding: 0 13px; color: #718096; font-size: 10px; font-weight: 700; letter-spacing: .65px; white-space: nowrap; }
 thead th:first-child { padding-left: 22px; }
-.rank-heading { width: 55px; }
+.rank-heading { width: 165px; }
 .action-heading { width: 45px; }
 tbody td { height: 62px; padding: 8px 13px; background: #151e2a; border-top: 1px solid #1c2836; border-bottom: 1px solid #1c2836; }
 tbody tr:hover td { background: #192534; }
 tbody td:first-child { border-left: 1px solid #1c2836; border-radius: 9px 0 0 9px; }
 tbody td:last-child { border-right: 1px solid #1c2836; border-radius: 0 9px 9px 0; }
-.rank-cell { width: 55px; padding-left: 20px; }
-.rank-number { display: inline-grid; width: 27px; height: 27px; place-items: center; color: #bec8d8; background: #202a38; border-radius: 7px; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; }
-.rank-1 { color: #241a07; background: #f0bf47; }
-.rank-2 { color: #18212b; background: #b6c4cf; }
-.rank-3 { color: #28180e; background: #bb784b; }
-.player-cell { display: flex; align-items: center; gap: 11px; min-width: 195px; }
-.player-avatar { display: grid; width: 41px; height: 41px; flex: 0 0 auto; place-items: center; color: #cce8ff; background: linear-gradient(145deg, #284b6b, #1e2937 65%); border: 1px solid #39536d; border-radius: 7px; font-size: 12px; font-weight: 800; }
-.player-cell div { display: grid; gap: 3px; }
+.rank-cell { width: 165px; padding: 0; }
+.rank-ribbon { display: flex; width: 165px; height: 58px; align-items: center; gap: 9px; padding: 0 13px; background: linear-gradient(110deg, #253449 0%, #253449 72%, #1d2938 72%); clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
+.rank-ribbon-1 { background: linear-gradient(110deg, #f0bd42 0%, #f0bd42 72%, #d4982c 72%); }
+.rank-ribbon-2 { background: linear-gradient(110deg, #9fb3bb 0%, #9fb3bb 72%, #728b95 72%); }
+.rank-ribbon-3 { background: linear-gradient(110deg, #b66b35 0%, #b66b35 72%, #8c4c2b 72%); }
+.rank-number { width: 43px; flex: 0 0 43px; color: #f5f7fb; font-size: 25px; font-style: italic; font-weight: 900; line-height: 1; text-shadow: 1px 2px 2px #17202d88; }
+.player-skin { position: relative; display: grid; width: 44px; height: 48px; flex: 0 0 44px; place-items: center; overflow: hidden; color: #d3e6f4; background: #263d54; font-size: 11px; font-weight: 800; }
+.player-skin img { position: absolute; inset: 0; width: 44px; height: 48px; image-rendering: pixelated; object-fit: cover; }
+.player-cell { display: grid; min-width: 195px; gap: 4px; }
 .player-cell strong { color: #dce5f1; font-size: 14px; font-weight: 700; }
 .player-cell small { color: #78889e; font-size: 10px; }
+.rank-gem { margin-right: 4px; color: #f2bf45; font-size: 13px; font-weight: 800; }
 .region-badge { display: inline-grid; min-width: 37px; height: 28px; place-items: center; padding: 0 7px; color: #ef8291; background: #452733; border-radius: 6px; font-size: 11px; font-weight: 800; }
 .region-eu { color: #7ce9a1; background: #1d4434; }
 .region-as { color: #f1c96e; background: #463923; }
@@ -206,7 +212,8 @@ dialog form { padding: 23px; }
   table { min-width: 750px; }
   thead th { padding: 0 9px; font-size: 9px; }
   thead th:first-child { padding-left: 12px; }
-  .rank-cell { padding-left: 11px; }
+  .rank-cell { padding: 0; }
+  .rank-ribbon { width: 160px; }
   tbody td { height: 57px; padding: 7px 9px; }
   .tier-list { gap: 2px; }
   .tier-item { width: 27px; flex-basis: 27px; }

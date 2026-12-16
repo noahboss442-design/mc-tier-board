@@ -22,8 +22,17 @@ const tableHead = document.querySelector("#table-head");
 const emptyState = document.querySelector("#empty-state");
 const searchInput = document.querySelector("#search-input");
 const modeTabs = document.querySelector("#mode-tabs");
+const syncStatus = document.querySelector("#sync-status");
+const submitButton = form.querySelector('button[type="submit"]');
 let selectedMode = "overall";
-let players = loadPlayers();
+let players = [];
+let cloudEnabled = false;
+
+const cloudConfig = window.MCPVP_SUPABASE || {};
+const cloudUrl = String(cloudConfig.url || "").replace(/\/+$/, "");
+const cloudKey = String(cloudConfig.anonKey || "");
+const cloudConfigured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cloudUrl) &&
+  cloudKey.length > 20 && !cloudKey.startsWith("YOUR_");
 
 function isPlayer(player) {
   return player && typeof player.id === "string" &&
@@ -31,7 +40,7 @@ function isPlayer(player) {
     typeof player.tiers === "object" && typeof player.createdAt === "string";
 }
 
-function loadPlayers() {
+function loadLocalPlayers() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (Array.isArray(saved)) return saved.filter(isPlayer);
@@ -61,16 +70,124 @@ function loadPlayers() {
     return result;
   } catch (error) {
     console.error("Could not load saved MCPVP rankings:", error);
+    setSyncStatus("Lokale Einträge konnten nicht gelesen werden.", "error");
     return [];
   }
 }
 
-function savePlayers() {
+function saveLocalPlayers() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
   } catch (error) {
-    console.error("Could not save MCPVP rankings:", error);
-    alert("Die Änderungen konnten nicht gespeichert werden. Prüfe bitte den Speicherplatz im Browser.");
+    console.error("Could not cache MCPVP rankings:", error);
+    setSyncStatus("Cloud gespeichert, aber lokaler Browser-Cache konnte nicht gespeichert werden.", "error");
+  }
+}
+
+function setSyncStatus(message, state = "ready") {
+  syncStatus.textContent = message;
+  syncStatus.dataset.state = state;
+  document.querySelector("#sync-footnote").textContent = state === "ready"
+    ? "Einträge werden mit Besuchern geteilt."
+    : state === "local"
+      ? "Aktuell nur in diesem Browser gespeichert."
+      : "Prüfe Datenbank-Verbindung und Einstellungen.";
+}
+
+function serializePlayer(player) {
+  return {
+    id: player.id,
+    username: player.username,
+    region: player.region || "",
+    discord: player.discord || "",
+    tiers: player.tiers || {},
+    created_at: player.createdAt
+  };
+}
+
+function deserializePlayer(player) {
+  return {
+    id: player.id,
+    username: player.username,
+    region: player.region || "",
+    discord: player.discord || "",
+    tiers: player.tiers || {},
+    createdAt: player.created_at
+  };
+}
+
+async function cloudRequest(method, path, body) {
+  const headers = {
+    apikey: cloudKey,
+    Authorization: `Bearer ${cloudKey}`,
+    Accept: "application/json"
+  };
+  if (body) headers["Content-Type"] = "application/json";
+  if (method !== "GET") headers.Prefer = "return=minimal";
+
+  const response = await fetch(`${cloudUrl}/rest/v1/players${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Datenbankfehler (${response.status}): ${details.slice(0, 180)}`);
+  }
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function syncLocalEntries(remotePlayers) {
+  const localPlayers = loadLocalPlayers();
+  for (const local of localPlayers) {
+    const existing = remotePlayers.find(player =>
+      player.username.toLocaleLowerCase("de") === local.username.toLocaleLowerCase("de"));
+    if (existing) {
+      const merged = {
+        ...existing,
+        region: existing.region || local.region || "",
+        discord: existing.discord || local.discord || "",
+        tiers: { ...local.tiers, ...existing.tiers }
+      };
+      if (JSON.stringify(merged.tiers) !== JSON.stringify(existing.tiers) ||
+          merged.region !== existing.region || merged.discord !== existing.discord) {
+        await cloudRequest("PATCH", `?id=eq.${encodeURIComponent(existing.id)}`, serializePlayer(merged));
+        Object.assign(existing, merged);
+      }
+    } else {
+      await cloudRequest("POST", "", serializePlayer(local));
+      remotePlayers.push(local);
+    }
+  }
+}
+
+async function loadSharedPlayers() {
+  if (!cloudConfigured) {
+    cloudEnabled = false;
+    players = loadLocalPlayers();
+    setSyncStatus("Nur in diesem Browser · Cloud noch nicht eingerichtet", "local");
+    render();
+    return;
+  }
+
+  setSyncStatus("Verbinde mit gemeinsamer Rangliste…", "loading");
+  try {
+    const data = await cloudRequest("GET", "?select=id,username,region,discord,tiers,created_at&order=username.asc");
+    const remotePlayers = Array.isArray(data) ? data.map(deserializePlayer) : [];
+    await syncLocalEntries(remotePlayers);
+    players = remotePlayers;
+    cloudEnabled = true;
+    saveLocalPlayers();
+    setSyncStatus("Gemeinsam online · alle Besucher sehen dieselbe Liste", "ready");
+    render();
+  } catch (error) {
+    console.error("Could not load shared MCPVP rankings:", error);
+    cloudEnabled = false;
+    players = loadLocalPlayers();
+    setSyncStatus("Cloud-Verbindung fehlgeschlagen · Änderungen sind nicht geteilt", "error");
+    render();
   }
 }
 
@@ -137,12 +254,11 @@ function renderRows() {
     const tierContent = selectedMode === "overall"
       ? `<div class="tier-list">${modes.map(mode => tierBadge(mode, player.tiers[mode.id])).join("")}</div>`
       : tierBadge(modes.find(mode => mode.id === selectedMode), player.tiers[selectedMode]);
-    const subtitle = selectedMode === "overall"
-      ? `${score(player)} Tier-Punkte`
-      : `${escapeHtml(modes.find(mode => mode.id === selectedMode).label)} Ranking`;
+    const rank = index < 3 ? ` rank-ribbon-${index + 1}` : "";
+    const avatar = `https://mc-heads.net/avatar/${encodeURIComponent(player.username)}/48`;
     return `<tr>
-      <td class="rank-cell"><span class="rank-number${index < 3 ? ` rank-${index + 1}` : ""}">${index + 1}</span></td>
-      <td><div class="player-cell"><span class="player-avatar">${escapeHtml([...player.username.trim()].slice(0, 2).join("").toUpperCase())}</span><div><strong>${escapeHtml(player.username)}</strong><small>${subtitle}</small></div></div></td>
+      <td class="rank-cell"><div class="rank-ribbon${rank}"><span class="rank-number">${index + 1}.</span><span class="player-skin"><span>${escapeHtml([...player.username.trim()].slice(0, 2).join("").toUpperCase())}</span><img src="${escapeHtml(avatar)}" alt="" loading="lazy"></span></div></td>
+      <td><div class="player-cell"><strong>${escapeHtml(player.username)}</strong><small><span class="rank-gem">◇</span> MCPVP Tier Rank (${score(player)} points)</small></div></td>
       <td><span class="region-badge region-${escapeHtml((player.region || "NA").toLowerCase())}">${escapeHtml(player.region || "—")}</span></td>
       <td>${tierContent}</td>
       <td class="row-action"><button class="delete-button" type="button" data-delete="${escapeHtml(player.id)}" aria-label="${escapeHtml(player.username)} entfernen" title="Spieler entfernen">×</button></td>
@@ -150,8 +266,7 @@ function renderRows() {
   }).join("");
 
   emptyState.classList.toggle("visible", filtered.length === 0);
-  document.querySelector("#result-count").textContent =
-    `${filtered.length} ${filtered.length === 1 ? "Spieler" : "Spieler"}`;
+  document.querySelector("#result-count").textContent = `${filtered.length} Spieler`;
   document.querySelector("#board-title").textContent = selectedMode === "overall"
     ? "Overall Ranking"
     : `${modes.find(mode => mode.id === selectedMode).label} Ranking`;
@@ -195,7 +310,7 @@ modeTabs.addEventListener("click", event => {
   render();
 });
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!form.reportValidity()) return;
   const data = new FormData(form);
@@ -206,32 +321,64 @@ form.addEventListener("submit", event => {
     .filter(([, tier]) => tiers.includes(tier)));
   const key = username.toLocaleLowerCase("de");
   const existing = players.find(player => player.username.toLocaleLowerCase("de") === key);
-  if (existing) {
-    existing.region = String(data.get("region") || existing.region || "");
-    existing.discord = String(data.get("discord") || existing.discord || "").trim();
-    existing.tiers = { ...existing.tiers, ...playerTiers };
-  } else {
-    players.push({
+  const player = existing
+    ? {
+      ...existing,
+      region: String(data.get("region") || existing.region || ""),
+      discord: String(data.get("discord") || existing.discord || "").trim(),
+      tiers: { ...existing.tiers, ...playerTiers }
+    }
+    : {
       id: crypto.randomUUID(),
       username,
       region: String(data.get("region") || ""),
       discord: String(data.get("discord") || "").trim(),
       tiers: playerTiers,
       createdAt: new Date().toISOString()
-    });
+    };
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Speichere…";
+  try {
+    if (cloudEnabled) {
+      await cloudRequest(existing ? "PATCH" : "POST", existing ? `?id=eq.${encodeURIComponent(player.id)}` : "", serializePlayer(player));
+    }
+    players = existing
+      ? players.map(current => current.id === player.id ? player : current)
+      : [...players, player];
+    saveLocalPlayers();
+    render();
+    dialog.close();
+  } catch (error) {
+    console.error("Could not save player:", error);
+    alert(`Spieler konnte nicht gespeichert werden: ${error.message}`);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Eintrag speichern";
   }
-  savePlayers();
-  render();
-  dialog.close();
 });
 
-rows.addEventListener("click", event => {
+rows.addEventListener("click", async event => {
   const button = event.target.closest("[data-delete]");
   if (!button) return;
-  players = players.filter(player => player.id !== button.dataset.delete);
-  savePlayers();
-  render();
+  const player = players.find(item => item.id === button.dataset.delete);
+  if (!player || !confirm(`${player.username} wirklich aus dem Ranking entfernen?`)) return;
+  button.disabled = true;
+  try {
+    if (cloudEnabled) await cloudRequest("DELETE", `?id=eq.${encodeURIComponent(player.id)}`);
+    players = players.filter(item => item.id !== player.id);
+    saveLocalPlayers();
+    render();
+  } catch (error) {
+    console.error("Could not delete player:", error);
+    alert(`Spieler konnte nicht entfernt werden: ${error.message}`);
+    button.disabled = false;
+  }
 });
+
+rows.addEventListener("error", event => {
+  if (event.target.matches(".player-skin img")) event.target.remove();
+}, true);
 
 searchInput.addEventListener("input", renderRows);
 
@@ -274,3 +421,4 @@ document.addEventListener("keydown", event => {
 });
 
 render();
+loadSharedPlayers();
