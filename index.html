@@ -3,156 +3,99 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#10120f">
-    <title>BlockTier — Minecraft Tier Board</title>
+    <meta name="theme-color" content="#0d1119">
+    <title>MCPVP.DE — Minecraft Rankings</title>
+    <meta name="description" content="Minecraft PvP-Spieler und Tiers im MCPVP.DE Ranking.">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <div class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="#" aria-label="BlockTier Startseite">
-          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-          <span>block<span class="brand-accent">tier</span></span>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#" aria-label="MCPVP.DE Startseite">
+          <span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>MCPVP<span class="brand-dot">.DE</span></span>
         </a>
-        <div class="sidebar-label">MENÜ</div>
-        <nav class="navigation" aria-label="Hauptnavigation">
-          <a class="nav-link active" href="#board"><span class="nav-icon">▦</span>Tier Board</a>
-          <a class="nav-link" href="#stats"><span class="nav-icon">↗</span>Übersicht</a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <a class="nav-link" href="#rankings">⌂ <span>Home</span></a>
+          <a class="nav-link active" href="#rankings">♜ <span>Rankings</span></a>
+          <a class="nav-link" href="#server-info">▣ <span>Server</span></a>
         </nav>
-        <div class="sidebar-bottom">
-          <div class="server-card">
-            <div class="server-indicator"></div>
-            <div><strong>Dein Server</strong><small>Tier-Community</small></div>
-            <span class="server-menu">···</span>
-          </div>
-          <div class="profile">
-            <div class="profile-avatar">BT</div>
-            <div><strong>Tier Admin</strong><small>Verwalter</small></div>
-            <span class="profile-menu">⌄</span>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Spieler suchen..." autocomplete="off" aria-label="Spieler suchen">
+          <kbd>/</kbd>
+        </label>
+      </div>
+    </header>
+
+    <main class="page-shell" id="rankings">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow"><span class="live-dot"></span> MINECRAFT PVP COMMUNITY</p>
+          <h1>Spieler-Rankings</h1>
+          <p class="subtitle">Sieh dir die besten Spieler und ihre Tiers in jedem Spielmodus an.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="secondary-button" id="export-button" type="button" title="Ranking als CSV herunterladen">↓ <span>Export</span></button>
+          <button class="primary-button" id="add-player-button" type="button">＋ <span>Spieler hinzufügen</span></button>
+        </div>
+      </section>
+
+      <nav class="mode-tabs" id="mode-tabs" aria-label="Spielmodus wählen">
+        <button class="mode-tab selected" type="button" data-mode="overall"><span class="tab-icon">🏆</span><span>Overall</span></button>
+      </nav>
+
+      <section class="ranking-card" aria-label="Spieler-Rangliste">
+        <div class="board-toolbar">
+          <div class="board-status"><span class="status-mark">✦</span><div><strong id="board-title">Overall Ranking</strong><small id="board-description">Spieler sortiert nach ihren Tier-Punkten</small></div></div>
+          <div class="board-actions">
+            <div class="server-address" id="server-info"><span class="server-label">SERVER IP</span><button id="copy-server-button" type="button" title="Serveradresse kopieren">mcpvp.de <span>▢</span></button></div>
+            <button class="mobile-add" id="mobile-add-button" type="button" aria-label="Spieler hinzufügen">＋</button>
           </div>
         </div>
-      </aside>
-
-      <main class="main-content" id="board">
-        <header class="topbar">
-          <div class="breadcrumb"><span>Dein Server</span><span class="crumb-slash">/</span><strong>Tier Board</strong></div>
-          <div class="topbar-right"><span class="live-dot"></span><span>Deine lokale Liste</span></div>
-        </header>
-
-        <section class="page-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span>COMMUNITY RANKINGS</div>
-            <h1>Minecraft <span>Tier Board</span></h1>
-            <p class="page-subtitle">Trag Spieler und ihre Tiers ein und behalte den Überblick.</p>
+        <div class="table-scroll">
+          <table>
+            <thead id="table-head"></thead>
+            <tbody id="player-rows"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-cube" aria-hidden="true">✦</div>
+            <h2>Noch keine Spieler im Ranking</h2>
+            <p>Füge Spieler und ihre Tiers hinzu, um das Ranking aufzubauen.</p>
+            <button class="text-button" id="empty-add-button" type="button">＋ Spieler hinzufügen</button>
           </div>
-          <button class="primary-button" id="add-player-button" type="button"><span class="button-plus">+</span> Spieler hinzufügen</button>
-        </section>
-
-        <section class="stats-grid" id="stats" aria-label="Statistik">
-          <article class="stat-card">
-            <div class="stat-top"><span>SPIELER GESAMT</span><span class="stat-icon">♙</span></div>
-            <div class="stat-value" id="total-players">0</div>
-            <div class="stat-foot"><span class="stat-accent">Im Board</span><span>· alle Modi</span></div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span>TIER-EINTRÄGE</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value" id="total-entries">0</div>
-            <div class="stat-foot"><span>Bewertungen eingetragen</span></div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span>TOP TIER</span><span class="stat-icon accent-icon">✳</span></div>
-            <div class="stat-value stat-tier" id="top-tier">—</div>
-            <div class="stat-foot"><span>Höchste Bewertung</span></div>
-          </article>
-        </section>
-
-        <section class="board-section">
-          <div class="board-heading">
-            <div>
-              <h2>Spieler-Rankings <span class="count-pill" id="visible-count">0</span></h2>
-              <p>Alle Spieler und ihre aktuellen Platzierungen.</p>
-            </div>
-            <button class="export-button" id="export-button" type="button" title="Liste als CSV herunterladen"><span>↓</span> Export</button>
-          </div>
-
-          <div class="toolbar">
-            <label class="search-box">
-              <span class="search-icon">⌕</span>
-              <input id="search-input" type="search" placeholder="Spieler suchen..." autocomplete="off">
-              <kbd>/</kbd>
-            </label>
-            <label class="filter-box">
-              <span class="filter-label">Spielmodus</span>
-              <select id="mode-filter" aria-label="Nach Spielmodus filtern">
-                <option value="">Alle Modi</option>
-                <option>Sword</option><option>Axe</option><option>UHC</option>
-                <option>SMP</option><option>Crystal</option><option>Pot</option><option>Other</option>
-              </select>
-            </label>
-            <label class="filter-box tier-filter">
-              <span class="filter-label">Tier</span>
-              <select id="tier-filter" aria-label="Nach Tier filtern">
-                <option value="">Alle Tiers</option>
-                <option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option>
-                <option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option>
-                <option>HT5</option><option>LT5</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>SPIELER</th><th>SPIELMODUS</th><th>TIER</th><th>DISCORD</th><th>HINZUGEFÜGT</th><th><span class="sr-only">Aktionen</span></th></tr>
-              </thead>
-              <tbody id="player-rows"></tbody>
-            </table>
-            <div class="empty-state" id="empty-state">
-              <div class="empty-mark">＋</div>
-              <h3>Noch keine Spieler eingetragen</h3>
-              <p>Füge den ersten Spieler hinzu und baue dein Tier Board auf.</p>
-              <button class="text-button" id="empty-add-button" type="button">+ Spieler hinzufügen</button>
-            </div>
-          </div>
-          <div class="table-footer"><span id="footer-count">0 Einträge</span><span>Gespeichert in diesem Browser <span class="saved-check">✓</span></span></div>
-        </section>
-        <footer class="page-footer"><span>BLOCKTIER <span class="footer-dot">·</span> COMMUNITY TIER BOARD</span><span>Deine Einträge bleiben auf diesem Gerät.</span></footer>
-      </main>
-    </div>
+        </div>
+        <footer class="board-footer"><span id="result-count">0 Spieler</span><span>Änderungen werden in diesem Browser gespeichert <span class="saved-check">✓</span></span></footer>
+      </section>
+      <footer class="site-footer"><span class="footer-brand">MCPVP.DE</span><span>Community Rankings <i>·</i> Nicht mit Minecraft/Mojang verbunden</span></footer>
+    </main>
 
     <dialog id="player-dialog">
       <form id="player-form">
-        <div class="modal-header">
-          <div><div class="eyebrow"><span class="eyebrow-line"></span>NEUER EINTRAG</div><h2>Spieler hinzufügen</h2></div>
+        <div class="dialog-heading">
+          <div><p class="eyebrow">RANKING VERWALTEN</p><h2>Spieler hinzufügen</h2></div>
           <button class="close-button" id="close-dialog" type="button" aria-label="Schließen">×</button>
         </div>
-        <label class="form-field">Minecraft Name <span class="required">*</span>
-          <input name="username" required maxlength="32" placeholder="z. B. Steve" autocomplete="off">
-        </label>
-        <div class="form-row">
-          <label class="form-field">Spielmodus <span class="required">*</span>
-            <select name="mode" required>
-              <option value="" disabled selected>Modus wählen</option>
-              <option>Sword</option><option>Axe</option><option>UHC</option>
-              <option>SMP</option><option>Crystal</option><option>Pot</option><option>Other</option>
-            </select>
+        <div class="form-grid">
+          <label class="form-field">Minecraft Name <span class="required">*</span>
+            <input name="username" required maxlength="32" placeholder="z. B. Steve" autocomplete="off">
           </label>
-          <label class="form-field">Tier <span class="required">*</span>
-            <select name="tier" required>
-              <option value="" disabled selected>Tier wählen</option>
-              <option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option>
-              <option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option>
-              <option>HT5</option><option>LT5</option>
-            </select>
+          <label class="form-field">Region
+            <select name="region"><option value="">Keine Angabe</option><option value="NA">NA</option><option value="EU">EU</option><option value="AS">AS</option><option value="AU">AU</option></select>
           </label>
         </div>
         <label class="form-field">Discord Name <span class="optional">(optional)</span>
-          <input name="discord" maxlength="64" placeholder="z. B. steve#1234" autocomplete="off">
+          <input name="discord" maxlength="64" placeholder="z. B. steve" autocomplete="off">
         </label>
-        <div class="modal-actions">
+        <fieldset class="tier-fieldset">
+          <legend>Tiers nach Spielmodus <span class="optional">(optional)</span></legend>
+          <p class="field-help">Wähle die Tiers, die für diesen Spieler eingetragen werden sollen.</p>
+          <div class="tier-inputs" id="tier-inputs"></div>
+        </fieldset>
+        <div class="dialog-actions">
           <button class="cancel-button" id="cancel-dialog" type="button">Abbrechen</button>
-          <button class="primary-button" type="submit"><span class="button-plus">+</span> Eintrag speichern</button>
+          <button class="primary-button" type="submit">Eintrag speichern</button>
         </div>
       </form>
     </dialog>

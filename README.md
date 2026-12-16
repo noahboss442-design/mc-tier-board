@@ -1,12 +1,13 @@
-# BlockTier — Minecraft Tier Board
+# MCPVP.DE — Minecraft Rankings
 
-A simple website for manually tracking Minecraft player tiers.
+A static Minecraft PvP community ranking board, branded MCPVP.DE.
 
 ## Features
 
-- Add players with a Minecraft name, game mode, tier, and optional Discord name.
-- Search and filter entries, remove entries, and export the board as CSV.
-- Entries are stored in the browser's local storage. They are not shared or synced between visitors.
+- Add players with a region, optional Discord name, and tiers for each game mode.
+- Browse overall and per-mode rankings, search players, remove players, and export as CSV.
+- Overall ranking points are derived from tiers: HT1 = 10 points through LT5 = 1 point.
+- Entries are stored in the browser's local storage and are not shared between visitors.
 
 ## Run locally
 
