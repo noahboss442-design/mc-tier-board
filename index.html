@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10120f">
+    <title>BlockTier — Minecraft Tier Board</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="BlockTier Startseite">
+          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+          <span>block<span class="brand-accent">tier</span></span>
+        </a>
+        <div class="sidebar-label">MENÜ</div>
+        <nav class="navigation" aria-label="Hauptnavigation">
+          <a class="nav-link active" href="#board"><span class="nav-icon">▦</span>Tier Board</a>
+          <a class="nav-link" href="#stats"><span class="nav-icon">↗</span>Übersicht</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="server-card">
+            <div class="server-indicator"></div>
+            <div><strong>Dein Server</strong><small>Tier-Community</small></div>
+            <span class="server-menu">···</span>
+          </div>
+          <div class="profile">
+            <div class="profile-avatar">BT</div>
+            <div><strong>Tier Admin</strong><small>Verwalter</small></div>
+            <span class="profile-menu">⌄</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="board">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Dein Server</span><span class="crumb-slash">/</span><strong>Tier Board</strong></div>
+          <div class="topbar-right"><span class="live-dot"></span><span>Deine lokale Liste</span></div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>COMMUNITY RANKINGS</div>
+            <h1>Minecraft <span>Tier Board</span></h1>
+            <p class="page-subtitle">Trag Spieler und ihre Tiers ein und behalte den Überblick.</p>
+          </div>
+          <button class="primary-button" id="add-player-button" type="button"><span class="button-plus">+</span> Spieler hinzufügen</button>
+        </section>
+
+        <section class="stats-grid" id="stats" aria-label="Statistik">
+          <article class="stat-card">
+            <div class="stat-top"><span>SPIELER GESAMT</span><span class="stat-icon">♙</span></div>
+            <div class="stat-value" id="total-players">0</div>
+            <div class="stat-foot"><span class="stat-accent">Im Board</span><span>· alle Modi</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>TIER-EINTRÄGE</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value" id="total-entries">0</div>
+            <div class="stat-foot"><span>Bewertungen eingetragen</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>TOP TIER</span><span class="stat-icon accent-icon">✳</span></div>
+            <div class="stat-value stat-tier" id="top-tier">—</div>
+            <div class="stat-foot"><span>Höchste Bewertung</span></div>
+          </article>
+        </section>
+
+        <section class="board-section">
+          <div class="board-heading">
+            <div>
+              <h2>Spieler-Rankings <span class="count-pill" id="visible-count">0</span></h2>
+              <p>Alle Spieler und ihre aktuellen Platzierungen.</p>
+            </div>
+            <button class="export-button" id="export-button" type="button" title="Liste als CSV herunterladen"><span>↓</span> Export</button>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box">
+              <span class="search-icon">⌕</span>
+              <input id="search-input" type="search" placeholder="Spieler suchen..." autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+            <label class="filter-box">
+              <span class="filter-label">Spielmodus</span>
+              <select id="mode-filter" aria-label="Nach Spielmodus filtern">
+                <option value="">Alle Modi</option>
+                <option>Sword</option><option>Axe</option><option>UHC</option>
+                <option>SMP</option><option>Crystal</option><option>Pot</option><option>Other</option>
+              </select>
+            </label>
+            <label class="filter-box tier-filter">
+              <span class="filter-label">Tier</span>
+              <select id="tier-filter" aria-label="Nach Tier filtern">
+                <option value="">Alle Tiers</option>
+                <option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option>
+                <option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option>
+                <option>HT5</option><option>LT5</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>SPIELER</th><th>SPIELMODUS</th><th>TIER</th><th>DISCORD</th><th>HINZUGEFÜGT</th><th><span class="sr-only">Aktionen</span></th></tr>
+              </thead>
+              <tbody id="player-rows"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state">
+              <div class="empty-mark">＋</div>
+              <h3>Noch keine Spieler eingetragen</h3>
+              <p>Füge den ersten Spieler hinzu und baue dein Tier Board auf.</p>
+              <button class="text-button" id="empty-add-button" type="button">+ Spieler hinzufügen</button>
+            </div>
+          </div>
+          <div class="table-footer"><span id="footer-count">0 Einträge</span><span>Gespeichert in diesem Browser <span class="saved-check">✓</span></span></div>
+        </section>
+        <footer class="page-footer"><span>BLOCKTIER <span class="footer-dot">·</span> COMMUNITY TIER BOARD</span><span>Deine Einträge bleiben auf diesem Gerät.</span></footer>
+      </main>
+    </div>
+
+    <dialog id="player-dialog">
+      <form id="player-form">
+        <div class="modal-header">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span>NEUER EINTRAG</div><h2>Spieler hinzufügen</h2></div>
+          <button class="close-button" id="close-dialog" type="button" aria-label="Schließen">×</button>
+        </div>
+        <label class="form-field">Minecraft Name <span class="required">*</span>
+          <input name="username" required maxlength="32" placeholder="z. B. Steve" autocomplete="off">
+        </label>
+        <div class="form-row">
+          <label class="form-field">Spielmodus <span class="required">*</span>
+            <select name="mode" required>
+              <option value="" disabled selected>Modus wählen</option>
+              <option>Sword</option><option>Axe</option><option>UHC</option>
+              <option>SMP</option><option>Crystal</option><option>Pot</option><option>Other</option>
+            </select>
+          </label>
+          <label class="form-field">Tier <span class="required">*</span>
+            <select name="tier" required>
+              <option value="" disabled selected>Tier wählen</option>
+              <option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option>
+              <option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option>
+              <option>HT5</option><option>LT5</option>
+            </select>
+          </label>
+        </div>
+        <label class="form-field">Discord Name <span class="optional">(optional)</span>
+          <input name="discord" maxlength="64" placeholder="z. B. steve#1234" autocomplete="off">
+        </label>
+        <div class="modal-actions">
+          <button class="cancel-button" id="cancel-dialog" type="button">Abbrechen</button>
+          <button class="primary-button" type="submit"><span class="button-plus">+</span> Eintrag speichern</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
